@@ -3,52 +3,96 @@ package com.thinkconstructive.rest_demo.service.impl;
 import com.thinkconstructive.rest_demo.exception.CloudVendorNotFoundException;
 import com.thinkconstructive.rest_demo.model.CloudVendor;
 import com.thinkconstructive.rest_demo.repository.CloudVendorRepository;
+import com.thinkconstructive.rest_demo.response.ApiResponse;
 import com.thinkconstructive.rest_demo.service.CloudVendorService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
 public class CloudVendorServiceImpl implements CloudVendorService {
-    CloudVendorRepository cloudVendorRepository;
 
-    public CloudVendorServiceImpl(CloudVendorRepository cloudVendorRepository) {
-        // More Business logic here
-        this.cloudVendorRepository = cloudVendorRepository;
+    @Autowired
+    private  CloudVendorRepository cloudVendorRepository;
+
+    // CREATE VENDOR
+    @Override
+    public ApiResponse<CloudVendor> createCloudVendor(CloudVendor cloudVendor) {
+
+        CloudVendor savedVendor = cloudVendorRepository.save(cloudVendor);
+
+        return new ApiResponse<>(
+                true,
+                savedVendor,
+                null
+        );
     }
 
+    // UPDATE VENDOR
     @Override
-    public String createCloudVendor(CloudVendor cloudVendor) {
-        // More Business logic here
-        cloudVendorRepository.save(cloudVendor);
-        return "Success";
+    public ApiResponse<CloudVendor> updateCloudVendor(CloudVendor cloudVendor) {
+
+        if (!cloudVendorRepository.existsById(cloudVendor.getVendorId())) {
+            throw new CloudVendorNotFoundException(
+                    "Vendor not found with ID: " + cloudVendor.getVendorId()
+            );
+        }
+
+        CloudVendor updatedVendor = cloudVendorRepository.save(cloudVendor);
+
+        return new ApiResponse<>(
+                true,
+                updatedVendor,
+                null
+        );
     }
 
+    // DELETE VENDOR
     @Override
-    public String updateCloudVendor(CloudVendor cloudVendor) {
-        // More Business logic here
-        cloudVendorRepository.save(cloudVendor);
-        return "Success";
+    public ApiResponse<CloudVendor> deleteCloudVendor(String cloudVendorId) {
+
+        CloudVendor vendor = cloudVendorRepository.findById(cloudVendorId)
+                .orElseThrow(() -> new CloudVendorNotFoundException(
+                        "Vendor not found with ID: " + cloudVendorId
+                ));
+
+        cloudVendorRepository.delete(vendor);
+
+        return new ApiResponse<>(
+                true,
+                vendor,
+                null
+        );
     }
 
+    // GET SINGLE VENDOR
     @Override
-    public String deleteCloudVendor(String cloudVendorId) {
-        // More Business logic here
-        cloudVendorRepository.deleteById(cloudVendorId);
-        return "Success";
+    public ApiResponse<CloudVendor> getCloudVendor(String cloudVendorId) {
+
+        CloudVendor vendor = cloudVendorRepository.findById(cloudVendorId)
+                .orElseThrow(() -> new CloudVendorNotFoundException(
+                        "Vendor not found with ID: " + cloudVendorId
+                ));
+
+        return new ApiResponse<>(
+                true,
+                vendor,
+                null
+        );
+
     }
 
+    // GET ALL VENDORS
     @Override
-    public CloudVendor getCloudVendor(String cloudVendorId) {
-        // More Business logic here
-        if(cloudVendorRepository.findById(cloudVendorId).isEmpty())
-            throw new CloudVendorNotFoundException("Requested cloud vendor does not exist");
-        return cloudVendorRepository.findById(cloudVendorId).get();
-    }
+    public ApiResponse<List<CloudVendor>> getAllCloudVendors() {
 
-    @Override
-    public List<CloudVendor> getAllCloudVendors() {
-        // More Business logic here
-        return cloudVendorRepository.findAll();
+        List<CloudVendor> vendorList = cloudVendorRepository.findAll();
+
+        return new ApiResponse<>(
+                true,
+                vendorList,
+                null
+        );
     }
 }
